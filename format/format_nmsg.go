@@ -3,6 +3,7 @@ package format
 import (
 	"fmt"
 	"github.com/DCSO/balboa/observation"
+	"net"
 	"time"
 
 	"github.com/gogo/protobuf/proto"
@@ -71,6 +72,12 @@ func parseRData(rdata []byte, rrtype int) string {
 			return "" // corrupt record
 		}
 		return fmt.Sprintf("%d.%d.%d.%d", rdata[0], rdata[1], rdata[2], rdata[3])
+	case RRT_AAAA:
+		if len(rdata) != 16 {
+			// expecting exactly 16 byte
+			return "" // corrupt record
+		}
+		return net.IP(rdata).String()
 	case RRT_NS, RRT_CNAME, RRT_MX:
 		return parseDomainString(rdata)
 	default:
